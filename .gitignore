@@ -1,0 +1,19 @@
+# Скомпилированный бинарник
+/Bozon
+*.exe
+*.dll
+
+# Переменные окружения
+.env
+*.env
+.env.local
+.env.*.local
+
+# Моки
+mocks/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

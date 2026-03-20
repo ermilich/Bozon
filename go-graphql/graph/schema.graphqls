@@ -1,0 +1,99 @@
+scalar Time
+
+type User {
+    id: ID!
+    username: String!
+    email: String!
+    created_at: Time!
+    updated_at: Time!
+}
+
+type Post {
+    id: ID!
+    author_id: ID!
+    content: String!
+    response_allowed: Boolean!
+    created_at: Time!
+    updated_at: Time!
+}
+
+type Comment {
+    id: ID!
+    post_id: ID!
+    parent_id: ID
+    author_id: ID!
+    content: String!
+    created_at: Time!
+    updated_at: Time!
+}
+
+type LoginResponse {
+    accessToken: String!
+    user: User!
+}
+
+type CommentList {
+    comments: [Comment!]!
+}
+
+type PostList {
+    posts: [Post!]!
+    total_count: Int!
+}
+
+type Subscription {
+    subscribeToPost(
+        id:ID!
+    ): Comment!
+}
+
+type Mutation {
+    registerUser(
+        username: String!,
+        email: String!,
+        password: String!,
+    ): User!
+
+    login(
+        email: String!,
+        password: String!,
+    ): LoginResponse!
+
+    createPost(
+        content: String!
+        response_allowed: Boolean!
+    ): Post!
+
+    createComment(
+        post_id: ID!
+        parent_id: ID
+        content: String!
+    ): Comment!
+}
+
+type Query {
+    whoAmI: User!
+
+    getPostById(
+        id: ID!
+    ): Post!
+
+    getPostsByTimeWithPagination(
+        limit: Int!,
+        page: Int!,
+    ): PostList!
+
+    getFirstPostCommentsById(
+        post_id: ID!
+    ): CommentList
+
+    getNextRootCommentsAndRepliesById(
+        commentAfterId: ID!
+        postId: ID!
+    ): CommentList
+
+    getNextReplyCommentsAndRepliesById(
+        parent_id: ID!
+        after_id: ID!
+    ): CommentList
+}

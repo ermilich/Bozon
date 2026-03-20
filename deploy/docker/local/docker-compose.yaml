@@ -1,0 +1,39 @@
+name: bozon
+
+services:
+  postgres:
+    image: postgres:18.1-alpine3.23
+    hostname: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bozon
+    ports:
+      - "5432:5432"
+    volumes:
+      - bozon_postgres:/var/lib/postgresql/data
+      - ../../../internal/infrastructure/db/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d bozon" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../../../
+      dockerfile: deploy/docker/Bozon.Dockerfile
+    container_name: bozon
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/bozon?sslmode=disable
+      - JWT_SECRET=bozon_jwt_key1
+      - STORE_TYPE=postgres
+# в STORE_TYPE выбор хранилища при старте, "memory" либо "postgres"
+
+volumes:
+  bozon_postgres:
